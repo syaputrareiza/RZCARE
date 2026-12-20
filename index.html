@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243a">
+<title>Vehicle Maintenance Tracker</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f3f6fa;--card:#fff;--text:#182536;--muted:#6b7787;--line:#e4eaf1;--green:#16845b;--amber:#b7791f;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text)}
+header{background:linear-gradient(120deg,#10243a,#174b72);color:white;padding:25px max(20px,calc((100% - 1120px)/2))}
+header h1{margin:0 0 7px;font-size:24px}header p{margin:0;color:#d5e5f2;font-size:14px}
+main{max-width:1120px;margin:22px auto;padding:0 18px 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #172b3d08}
+.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:27px;display:block;margin-top:5px}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:17px;align-items:start}
+h2{font-size:17px;margin:0 0 15px}.field{margin-bottom:12px}label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#344458}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #ccd6e1;border-radius:8px;background:white;font:inherit;font-size:14px;color:var(--text)}
+textarea{resize:vertical;min-height:76px}input:focus,select:focus,textarea:focus{outline:2px solid #b8d9f4;border-color:var(--blue)}
+button{border:0;border-radius:8px;padding:10px 13px;font-weight:650;cursor:pointer;font-size:13px}
+.primary{background:var(--blue);color:#fff}.secondary{background:#eaf1f7;color:#24435e}.danger{background:#fff0ef;color:var(--red)}.small{padding:7px 9px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.toolbar input,.toolbar select{flex:1;min-width:130px}
+.vehicle-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:17px}
+.vehicle{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfdff}.vehicle b{display:block;font-size:14px}.vehicle small{color:var(--muted)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:#f9fbfd}
+.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700}.ok{background:#e5f5ed;color:var(--green)}.soon{background:#fff4db;color:var(--amber)}.late{background:#ffebe9;color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:25px}.record-title{font-weight:700}.muted{color:var(--muted);font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.vehicle-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){header h1{font-size:20px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:22px}.stat span{font-size:10px}.vehicle-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vehicle Maintenance Tracker</h1>
+  <p>Catatan perawatan, jadwal servis, dan riwayat kendaraan</p>
+</header>
+<main>
+  <section class="stats">
+    <div class="stat"><span>Total kendaraan</span><strong id="totalVehicles">4</strong></div>
+    <div class="stat"><span>Total pekerjaan tercatat</span><strong id="totalRecords">0</strong></div>
+    <div class="stat"><span>Perlu diperhatikan</span><strong id="attentionCount">0</strong></div>
+  </section>
+
+  <section class="panel" style="margin-bottom:17px">
+    <h2>Daftar kendaraan</h2>
+    <div class="vehicle-grid" id="vehicleCards"></div>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <h2 id="formHeading">Tambah catatan maintenance</h2>
+      <form id="maintenanceForm">
+        <input type="hidden" id="recordId">
+        <div class="field"><label for="vehicle">Kendaraan</label><select id="vehicle" required></select></div>
+        <div class="field"><label for="date">Tanggal maintenance</label><input id="date" type="date" required></div>
+        <div class="field"><label for="item">Jenis maintenance</label>
+          <select id="item" required>
+            <option value="">Pilih pekerjaan</option>
+            <option>Ganti oli mesin</option><option>Ganti oli gardan / final gear</option>
+            <option>Penggantian ban depan</option><option>Penggantian ban belakang</option>
+            <option>Rotasi ban</option><option>Servis rem</option><option>Penggantian kampas rem</option>
+            <option>Penggantian aki</option><option>Penggantian busi</option><option>Penggantian filter udara</option>
+            <option>Servis CVT</option><option>Pemeriksaan rantai dan gear</option>
+            <option>Penggantian coolant</option><option>Servis berkala</option><option>Lainnya</option>
+          </select>
+        </div>
+        <div class="field"><label for="km">Kilometer saat maintenance (km)</label><input id="km" type="number" min="0" placeholder="Contoh: 25.000"></div>
+        <div class="field"><label for="description">Keterangan pekerjaan / kondisi</label><textarea id="description" placeholder="Contoh: Oli mesin diganti dengan spesifikasi ..."></textarea></div>
+        <div class="field"><label for="nextKm">Jadwal berikutnya pada kilometer (opsional)</label><input id="nextKm" type="number" min="0" placeholder="Contoh: 30.000"></div>
+        <div class="field"><label for="nextDate">Tanggal maintenance berikutnya (opsional)</label><input id="nextDate" type="date"></div>
+        <div class="field"><label for="cost">Biaya (Rp)</label><input id="cost" type="number" min="0" placeholder="Contoh: 75000"></div>
+        <div class="field"><label for="part">Merek / spesifikasi spare part</label><input id="part" placeholder="Contoh: Oli 10W-40"></div>
+        <div class="field"><label for="mechanic">Mekanik / petugas</label><input id="mechanic" placeholder="Nama petugas (opsional)"></div>
+        <div class="actions"><button class="primary" type="submit" id="saveButton">Simpan catatan</button><button class="secondary" type="button" id="resetButton">Bersihkan</button></div>
+        <p class="hint">Data tersimpan di browser/perangkat yang digunakan (localStorage). Untuk penggunaan bersama banyak perangkat, diperlukan database dan backend.</p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Riwayat maintenance</h2>
+      <div class="toolbar">
+        <input id="search" placeholder="Cari pekerjaan atau keterangan...">
+        <select id="filterVehicle"><option value="">Semua kendaraan</option></select>
+        <select id="filterItem"><option value="">Semua jenis pekerjaan</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Kendaraan / pekerjaan</th><th>Detail</th><th>Biaya</th><th>Aksi</th></tr></thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+        <div class="empty" id="emptyState">Belum ada catatan maintenance.</div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button class="secondary" id="exportButton" type="button">Ekspor CSV / Excel</button>
+        <button class="secondary" id="printButton" type="button">Cetak laporan</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Vehicle Maintenance Tracker · Data disimpan secara lokal pada browser ini</footer>
+<script>
+const VEHICLES = [
+  {id:"terios",name:"Daihatsu Terios",type:"Mobil"},
+  {id:"beat-putih",name:"Honda Beat Putih",type:"Motor"},
+  {id:"beat-merah",name:"Honda Beat Merah",type:"Motor"},
+  {id:"supra",name:"Honda Supra",type:"Motor"}
+];
+const STORAGE_KEY = "vehicleMaintenanceRecords_v1";
+let records = loadRecords();
+const $ = id => document.getElementById(id);
+const today = new Date().toISOString().slice(0,10);
+$("date").value = today;
+
+function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch(e){return []}}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));render()}
+function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rupiah(value){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value)||0)}
+function dateFormat(value){if(!value)return "-";return new Date(value+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})}
+function vehicleName(id){return VEHICLES.find(v=>v.id===id)?.name||"Kendaraan tidak dikenal"}
+function fillSelects(){
+  $("vehicle").innerHTML=VEHICLES.map(v=>`<option value="${v.id}">${v.name}</option>`).join("");
+  $("filterVehicle").innerHTML='<option value="">Semua kendaraan</option>'+VEHICLES.map(v=>`<option value="${v.id}">${v.name}</option>`).join("");
+  const jobs=[...new Set(records.map(r=>r.item))].sort();
+  $("filterItem").innerHTML='<option value="">Semua jenis pekerjaan</option>'+jobs.map(j=>`<option>${escapeHTML(j)}</option>`).join("");
+}
+function render(){
+  fillSelects();
+  $("totalVehicles").textContent=VEHICLES.length;
+  $("totalRecords").textContent=records.length;
+  const attention=records.filter(r=>(r.nextDate&&r.nextDate<=today)||(r.nextKm&&r.km&&Number(r.nextKm)<=Number(r.km))).length;
+  $("attentionCount").textContent=attention;
+  $("vehicleCards").innerHTML=VEHICLES.map(v=>{
+    const list=records.filter(r=>r.vehicle===v.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    const last=list[0];
+    return `<div class="vehicle"><b>${v.name}</b><small>${v.type} · ${list.length} catatan</small><p class="muted">${last?"Terakhir: "+dateFormat(last.date)+" — "+escapeHTML(last.item):"Belum ada riwayat maintenance"}</p></div>`;
+  }).join("");
+  const q=$("search").value.toLowerCase(), fv=$("filterVehicle").value, fi=$("filterItem").value;
+  const filtered=records.filter(r=>(!fv||r.vehicle===fv)&&(!fi||r.item===fi)&&[r.item,r.description,r.part,r.mechanic,vehicleName(r.vehicle)].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("recordsBody").innerHTML=filtered.map(r=>`<tr>
+    <td>${dateFormat(r.date)}</td>
+    <td><b>${escapeHTML(vehicleName(r.vehicle))}</b><br><span class="record-title">${escapeHTML(r.item)}</span></td>
+    <td>${r.km?`Odometer: ${Number(r.km).toLocaleString("id-ID")} km<br>`:""}${escapeHTML(r.description||"-")}${r.part?`<br><span class="muted">Spare part: ${escapeHTML(r.part)}</span>`:""}${r.nextKm?`<br><span class="muted">Berikutnya: ${Number(r.nextKm).toLocaleString("id-ID")} km</span>`:""}${r.nextDate?`<br><span class="muted">Tanggal berikutnya: ${dateFormat(r.nextDate)}</span>`:""}${r.mechanic?`<br><span class="muted">Petugas: ${escapeHTML(r.mechanic)}</span>`:""}</td>
+    <td>${rupiah(r.cost)}</td>
+    <td><div class="actions"><button class="secondary small" onclick="editRecord('${r.id}')">Edit</button><button class="danger small" onclick="deleteRecord('${r.id}')">Hapus</button></div></td>
+  </tr>`).join("");
+  $("emptyState").style.display=filtered.length?"none":"block";
+}
+function resetForm(){
+  $("maintenanceForm").reset();$("recordId").value="";$("date").value=today;
+  $("formHeading").textContent="Tambah catatan maintenance";$("saveButton").textContent="Simpan catatan";
+}
+$("maintenanceForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("recordId").value||crypto.randomUUID();
+  const data={id,vehicle:$("vehicle").value,date:$("date").value,item:$("item").value,km:$("km").value,description:$("description").value.trim(),nextKm:$("nextKm").value,nextDate:$("nextDate").value,cost:$("cost").value,part:$("part").value.trim(),mechanic:$("mechanic").value.trim()};
+  const index=records.findIndex(r=>r.id===id);
+  if(index>=0)records[index]=data;else records.push(data);
+  persist();resetForm();
+});
+function editRecord(id){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  $("recordId").value=r.id;$("vehicle").value=r.vehicle;$("date").value=r.date;$("item").value=r.item;
+  $("km").value=r.km||"";$("description").value=r.description||"";$("nextKm").value=r.nextKm||"";
+  $("nextDate").value=r.nextDate||"";$("cost").value=r.cost||"";$("part").value=r.part||"";$("mechanic").value=r.mechanic||"";
+  $("formHeading").textContent="Edit catatan maintenance";$("saveButton").textContent="Simpan perubahan";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteRecord(id){if(confirm("Hapus catatan maintenance ini?")){records=records.filter(r=>r.id!==id);persist();if($("recordId").value===id)resetForm()}}
+$("resetButton").addEventListener("click",resetForm);
+["search","filterVehicle","filterItem"].forEach(id=>$(id).addEventListener("input",render));
+$("exportButton").addEventListener("click",()=>{
+  const headers=["Tanggal","Kendaraan","Jenis Maintenance","Kilometer","Keterangan","KM Berikutnya","Tanggal Berikutnya","Biaya (Rp)","Spare Part","Petugas"];
+  const rows=records.map(r=>[r.date,vehicleName(r.vehicle),r.item,r.km,r.description,r.nextKm,r.nextDate,r.cost,r.part,r.mechanic]);
+  const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="riwayat-maintenance-kendaraan.csv";a.click();URL.revokeObjectURL(url);
+});
+$("printButton").addEventListener("click",()=>window.print());
+render();
+</script>
+</body>
+</html>
